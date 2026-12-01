@@ -1,5 +1,5 @@
 // Telegram-бот: адмін пише «1100 Оплата за послуги» → бот відповідає лінкою на сторінку оплати.
-// Змінні середовища: BOT_TOKEN, WEBHOOK_SECRET, ADMIN_USERNAMES (через кому, без @), ADMIN_IDS (через кому), PAGE_URL.
+// Змінні середовища: BOT_TOKEN, WEBHOOK_SECRET, ADMIN_USERNAMES (через кому, без @), ADMIN_IDS (через кому), PAGE_URL (необов'язково).
 
 const HELP =
   'Напишіть суму й призначення платежу одним повідомленням, наприклад:\n\n' +
@@ -69,7 +69,9 @@ module.exports = async (req, res) => {
       await send(chatId, 'Призначення задовге: ' + p.purpose.length + ' символів, можна до 140.');
     } else {
       const s = Number.isInteger(p.sum) ? String(p.sum) : p.sum.toFixed(2);
-      const url = process.env.PAGE_URL.replace(/\/$/, '') + '/?' + new URLSearchParams({ s, p: p.purpose }).toString();
+      // PAGE_URL необов'язковий: без нього — адреса сайту, на якому працює бот
+      const base = (process.env.PAGE_URL || 'https://' + req.headers.host).replace(/\/$/, '');
+      const url = base + '/?' + new URLSearchParams({ s, p: p.purpose }).toString();
       await send(chatId, `${fmt(p.sum)} ₴ — ${p.purpose}\n\n${url}`);
     }
   } catch (e) {

@@ -50,14 +50,14 @@ You can skip this step and make links on the website.
 1. Open `@BotFather` in Telegram, create a new bot, and copy its token.
 2. In your Vercel project settings, add these environment variables:
    - `BOT_TOKEN`: the token from `@BotFather`.
-   - `WEBHOOK_SECRET`: any random string.
+   - `WEBHOOK_SECRET`: any random string of Latin letters, digits, `_` and `-`, for example `my_pay_link_2026`. Telegram rejects other characters.
    - `ADMIN_USERNAMES`: your Telegram username, comma-separated if several people use the bot (or use `ADMIN_IDS`).
-   - `PAGE_URL`: your Vercel site address.
+   - `PAGE_URL` (optional): your site address. Without it, the bot uses the address it runs on.
 3. Redeploy the project in Vercel.
 4. Run this command once in a terminal, replacing the placeholders with your values:
 
 ```bash
-curl "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook?url=<PAGE_URL>/api/bot&secret_token=<WEBHOOK_SECRET>"
+curl "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook?url=https://<your-site>/api/bot&secret_token=<WEBHOOK_SECRET>"
 ```
 
 Only the people listed in `ADMIN_USERNAMES` or `ADMIN_IDS` can use the bot. Everyone else gets a "no access" reply.
