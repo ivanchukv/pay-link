@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Оплата</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Geist:wght@600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink-900:#0A0F1C; --ink-600:#334155; --ink-500:#64748B; --ink-400:#94A3B8; --ink-300:#CBD5E1; --ink-200:#E2E8F0; --ink-100:#F1F5F9; --ink-50:#F8FAFC; --paper:#FFFFFF;
+    --success:#16A34A;
+    --bg-page:var(--ink-50); --bg-surface:var(--paper); --bg-sunken:var(--ink-100);
+    --fg:var(--ink-900); --fg-2:var(--ink-600); --fg-muted:var(--ink-500); --border:var(--ink-200);
+    --sans:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --display:'Geist','Manrope',-apple-system,sans-serif;
+    --mono:'Geist Mono','SF Mono',Menlo,monospace;
+    --r-card:20px; --r-row:14px;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg-page); color:var(--fg); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  button { font:inherit; color:inherit; }
+  .wrap { max-width:520px; margin:0 auto; padding:28px 16px 40px; }
+
+  .payee { font-family:var(--display); font-weight:700; font-size:22px; letter-spacing:-.01em; margin:0 0 40px; }
+  .label { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-muted); }
+  .amount { font-family:var(--display); font-weight:800; font-size:clamp(44px,13vw,64px); letter-spacing:-.03em; line-height:1.05; margin:6px 0 10px; white-space:nowrap; }
+  .amount .cur { color:var(--ink-400); font-weight:700; font-size:.62em; margin-left:.12em; }
+  .purpose { font-size:16px; color:var(--fg-2); margin:0 0 36px; }
+
+  .sec-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 14px; }
+  .sec-head h2 { font-family:var(--display); font-size:19px; font-weight:700; margin:0; }
+  .sec-head span { font-size:13px; color:var(--fg-muted); }
+
+  .bank { display:flex; align-items:center; gap:16px; width:100%; padding:16px 20px 16px 18px; margin:0 0 12px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--r-card); text-decoration:none; color:inherit; cursor:pointer; text-align:left; transition:border-color .15s, transform .1s; -webkit-tap-highlight-color:transparent; }
+  .bank:hover { border-color:var(--ink-300); }
+  .bank:active { transform:scale(.99); }
+  .bank img { width:56px; height:56px; border-radius:14px; flex:none; }
+  .bank .name { font-family:var(--display); font-weight:700; font-size:19px; }
+  .bank .sub { font-size:14px; color:var(--fg-muted); margin-top:2px; }
+  .bank .chev { margin-left:auto; color:var(--ink-400); flex:none; }
+  .bank.active { border-color:var(--fg); }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 12px; }
+  .grid[hidden] { display:none; }
+  .bank.small { margin:0; padding:12px 14px; gap:12px; }
+  .bank.small img { width:40px; height:40px; border-radius:11px; }
+  .bank.small .name { font-family:var(--sans); font-weight:600; font-size:16px; }
+
+  .toggle { display:flex; justify-content:space-between; align-items:center; width:100%; padding:16px 20px; margin:0 0 28px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--r-row); font-size:16px; font-weight:500; cursor:pointer; }
+  .toggle svg { color:var(--fg-2); transition:transform .2s; }
+  .toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .toggle.dashed { border-style:dashed; border-color:var(--ink-300); background:transparent; margin-bottom:12px; text-align:left; }
+  .toggle .t { font-family:var(--display); font-weight:700; font-size:17px; }
+  .toggle .s { font-size:14px; color:var(--fg-muted); margin-top:2px; }
+
+  .req { background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--r-card); padding:6px 20px; }
+  .req[hidden] { display:none; }
+  .row { display:flex; align-items:center; gap:12px; padding:16px 0; border-bottom:1px solid var(--border); }
+  .row:last-child { border-bottom:0; }
+  .row .k { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:4px; }
+  .row .v { font-size:17px; font-weight:500; word-break:break-all; }
+  .row .v.mono { font-family:var(--mono); font-size:min(15px, 3.6vw); word-break:normal; white-space:nowrap; }
+  .copy { margin-left:auto; flex:none; width:44px; height:44px; border:0; border-radius:12px; background:var(--bg-sunken); display:grid; place-items:center; cursor:pointer; color:var(--fg); }
+  .copy svg { transition:opacity .15s; }
+  .copy .ic-ok { display:none; }
+  .copy.ok { background:var(--success); color:#fff; }
+  .copy.ok .ic-copy { display:none; }
+  .copy.ok .ic-ok { display:block; }
+
+  .note { font-size:13px; color:var(--ink-400); text-align:center; line-height:1.5; margin:36px 8px 0; }
+  .alert { background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; border-radius:var(--r-row); padding:14px 16px; font-size:15px; margin:0 0 16px; }
+  .alert[hidden] { display:none; }
+
+  .toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,8px); opacity:0; background:var(--ink-900); color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; transition:opacity .2s, transform .2s; pointer-events:none; }
+  .toast.on { opacity:1; transform:translate(-50%,0); }
+
+  .qr-card { display:none; }
+
+  /* ── Комп'ютер ── */
+  @media (min-width: 960px) {
+    .wrap { max-width:980px; padding:40px 24px 48px; }
+    .payee { font-size:22px; padding-bottom:24px; border-bottom:1px solid var(--border); margin-bottom:36px; }
+    .amount { font-size:64px; }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+    .panel { background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--r-card); padding:24px; }
+    .panel .bank { border-radius:var(--r-row); padding:12px 14px; margin-bottom:10px; }
+    .panel .bank img { width:44px; height:44px; border-radius:12px; }
+    .panel .bank .name { font-size:17px; }
+    .panel .grid .bank { margin:0; }
+    .panel .toggle { margin-bottom:0; }
+    .qr-card { display:block; margin-top:20px; padding-top:20px; border-top:1px solid var(--border); text-align:center; }
+    .qr-card .h { font-family:var(--display); font-weight:700; font-size:17px; margin:0 0 4px; }
+    .qr-card .d { font-size:14px; color:var(--fg-muted); margin:0 0 16px; }
+    .qr-box { display:inline-block; padding:16px; border:1px solid var(--border); border-radius:16px; background:#fff; }
+    .qr-box img, .qr-box canvas { display:block; }
+    .req-wrap .toggle.dashed { display:none; }
+    .req-wrap .req[hidden] { display:block; }
+    .req-wrap .req-title { display:block; }
+  }
+  .req-title { display:none; font-family:var(--display); font-weight:700; font-size:19px; margin:0 0 8px; }
+  @media (min-width: 960px) { .req-wrap .req { padding:6px 24px; } .req-title { padding:18px 0 0; margin:0; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+  <h1 class="payee" id="payee"></h1>
+
+  <div class="label">Сума до сплати</div>
+  <div class="amount" id="amount"></div>
+  <p class="purpose" id="purpose"></p>
+
+  <div class="alert" id="alert" hidden></div>
+
+  <div class="cols">
+    <section class="panel-wrap">
+      <div class="panel" id="banksPanel">
+        <div class="sec-head"><h2>Оберіть свій банк</h2><span>Перехід у застосунок банку</span></div>
+        <div id="topBanks"></div>
+        <div class="grid" id="moreBanks" hidden></div>
+        <button class="toggle" id="moreToggle" aria-expanded="false" type="button"><span id="moreLabel"></span><i data-lucide="chevron-down"></i></button>
+        <div class="qr-card">
+          <p class="h" id="qrTitle">Скануйте з телефона</p>
+          <p class="d" id="qrDesc">Наведіть камеру телефона — відкриється ця сторінка, і можна буде обрати банк.</p>
+          <div class="qr-box" id="qr"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="req-wrap">
+      <button class="toggle dashed" id="reqToggle" aria-expanded="true" type="button">
+        <span><div class="t">Оплата за реквізитами</div><div class="s">Якщо вашого банку немає у списку</div></span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div class="req" id="req">
+        <p class="req-title">Оплата за реквізитами</p>
+        <div id="rows"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Ця сторінка лише заповнює реквізити. Переказ робить застосунок вашого банку, сторінка не бачить і не зберігає ваших платіжних даних.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function () {
+  // ── Реквізити одержувача беруться з налаштувань сервера (/api/config), у лінці лише сума й призначення ──
+  fetch('/api/config', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(start, function () {
+      document.getElementById('app').innerHTML = '<h1 class="payee">Сервіс не налаштований</h1><p class="purpose">Задайте реквізити отримувача в налаштуваннях сервера.</p>';
+    });
+
+  function start(PAYEE) {
+  if (PAYEE.demo) {
+    var demo = document.createElement('div');
+    demo.className = 'alert';
+    demo.textContent = 'Це демо-сторінка з вигаданими реквізитами.';
+    document.getElementById('app').insertBefore(demo, document.getElementById('app').firstChild);
+  }
+
+  var BANKS = {
+    mono:     { name: 'monobank',        ios: 'https://mbnk.app/qr/{D}',                          and: ['bank.gov.ua/qr/{D}', 'com.ftband.mono'] },
+    privat24: { name: 'Privat24',        ios: 'privat24://bank.gov.ua/qr/{D}',                    and: ['bank.gov.ua/qr/{D}', 'ua.privatbank.ap24'] },
+    abank:    { name: 'А-Банк',          ios: 'abank24://bank.gov.ua/qr/{D}',                     and: ['bank.gov.ua/qr/{D}', 'ua.com.abank'] },
+    pumb:     { name: 'ПУМБ',            ios: 'https://mobile-app.pumb.ua/bank.gov.ua/qr/{D}',    and: ['qr.bank.gov.ua/{D}', 'com.fuib.android.spot.online'] },
+    sense:    { name: 'Sense Bank',      ios: null,                                               and: ['bank.gov.ua/qr/{D}', 'ua.alfabank.mobile.android'] },
+    raif:     { name: 'Raiffeisen',      ios: 'https://my-raif.apps.raiffeisen.ua/qr?payload={D}', and: ['bank.gov.ua/qr/{D}', 'ua.raiffeisen.myraif'] },
+    otp:      { name: 'OTP Bank',        ios: 'otpbankua://payment/qr/{D}',                       and: ['bank.gov.ua/qr/{D}', 'ua.otpbank.android'] },
+    unex:     { name: 'UnexBank',        ios: 'unexbank://bank.gov.ua/qr/{D}',                    and: ['bank.gov.ua/qr/{D}', 'online.kapowai.unexbank'] },
+    izi:      { name: 'izibank',         ios: null,                                               and: ['bank.gov.ua/qr/{D}', 'ua.izibank.app'] },
+    vst:      { name: 'VST bank',        ios: 'vostok://bank.gov.ua/qr/{D}',                      and: ['bank.gov.ua/qr/{D}', 'com.vostok.bv'] },
+    kredo:    { name: 'KredoBank',       ios: null,                                               and: ['bank.gov.ua/qr/{D}', 'ua.android.kredobank.prod'] },
+    ugb:      { name: 'Ukrgasbank',      ios: null,                                               and: ['bank.gov.ua/qr/{D}', 'com.ugb.app'] },
+    ca:       { name: 'Credit Agricole', ios: null,                                               and: ['bank.gov.ua/qr/{D}', 'ua.creditagricole.mobile.app'] }
+  };
+  var ORDER = ['mono', 'privat24', 'abank', 'pumb', 'sense', 'raif', 'otp', 'unex', 'izi', 'vst', 'kredo', 'ugb', 'ca'];
+  var TOP = 3;
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var platform = isIOS ? 'ios' : isAndroid ? 'and' : 'desk';
+
+  var q = new URLSearchParams(location.search);
+  var sum = parseFloat((q.get('s') || '').replace(',', '.'));
+  var purpose = (q.get('p') || '').trim();
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (!(sum > 0) || !purpose) {
+    $('app').innerHTML = '<h1 class="payee">Посилання неповне</h1><p class="purpose">Попросіть надіслати посилання на оплату ще раз.</p>';
+    return;
+  }
+
+  // ── Рядок НБУ (формат 002) → Base64URL ──
+  var nbuSum = (Math.round(sum * 100) % 100 === 0) ? String(Math.round(sum)) : sum.toFixed(2);
+  var nbu = ['BCD', '002', '1', 'UCT', '', PAYEE.name, PAYEE.iban, 'UAH' + nbuSum, PAYEE.code, '', '', purpose, '', ''].join('\n');
+  var bytes = new TextEncoder().encode(nbu), bin = '';
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  var D = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  // ── Шапка ──
+  var parts = sum.toFixed(2).split('.');
+  var human = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + parts[1];
+  document.title = 'Оплата ' + human + ' ₴ — ' + PAYEE.name;
+  $('payee').textContent = PAYEE.name;
+  $('amount').innerHTML = human + '<span class="cur">₴</span>';
+  $('purpose').textContent = purpose;
+
+  // ── Реквізити ──
+  var rows = [
+    ['Сума', parts[0] + ',' + parts[1] + ' ₴', parts[0] + ',' + parts[1], false],
+    ['IBAN', PAYEE.iban, PAYEE.iban, true],
+    ['Отримувач', PAYEE.name, PAYEE.name, false],
+    ['ЄДРПОУ / РНОКПП', PAYEE.code, PAYEE.code, true],
+    ['Призначення платежу', purpose, purpose, false]
+  ];
+  $('rows').innerHTML = rows.map(function (r) {
+    return '<div class="row"><div><div class="k">' + r[0] + '</div><div class="v' + (r[3] ? ' mono' : '') + '"></div></div>' +
+      '<button class="copy" type="button" aria-label="Скопіювати: ' + r[0] + '"><i class="ic-copy" data-lucide="copy"></i><i class="ic-ok" data-lucide="check"></i></button></div>';
+  }).join('');
+  var rowEls = $('rows').querySelectorAll('.row');
+  rows.forEach(function (r, i) {
+    rowEls[i].querySelector('.v').textContent = r[1];
+    rowEls[i].querySelector('.copy').addEventListener('click', function (e) { copy(r[2], e.currentTarget); });
+  });
+
+  // ── Банки ──
+  var list = ORDER.filter(function (k) { return platform !== 'ios' || BANKS[k].ios; });
+  function hrefFor(k) {
+    var b = BANKS[k];
+    if (platform === 'ios') return b.ios.replace('{D}', D);
+    if (platform === 'and') {
+      var back = location.origin + location.pathname + '?' + new URLSearchParams({ s: q.get('s'), p: purpose, app_missing: '1' }).toString();
+      return 'intent://' + b.and[0].replace('{D}', D) + '#Intent;scheme=https;package=' + b.and[1] + ';S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+    }
+    return '#';
+  }
+  var sub = platform === 'desk' ? 'Показати QR для телефона' : 'Відкриється застосунок';
+  $('topBanks').innerHTML = list.slice(0, TOP).map(function (k) {
+    return '<a class="bank" data-k="' + k + '" href="' + hrefFor(k) + '"><img src="/banks/' + k + '.jpg" alt=""><div><div class="name">' + BANKS[k].name +
+      '</div><div class="sub">' + sub + '</div></div><i class="chev" data-lucide="chevron-right"></i></a>';
+  }).join('');
+  var rest = list.slice(TOP);
+  $('moreBanks').innerHTML = rest.map(function (k) {
+    return '<a class="bank small" data-k="' + k + '" href="' + hrefFor(k) + '"><img src="/banks/' + k + '.jpg" alt=""><span class="name">' + BANKS[k].name + '</span></a>';
+  }).join('');
+  function moreLabel(open) { $('moreLabel').textContent = open ? 'Згорнути' : 'Ще ' + rest.length + ' ' + plural(rest.length); }
+  function plural(n) { var a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'банк' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'банки' : 'банків'; }
+  moreLabel(false);
+  $('moreToggle').addEventListener('click', function () {
+    var open = $('moreBanks').hidden;
+    $('moreBanks').hidden = !open; this.setAttribute('aria-expanded', open); moreLabel(open);
+  });
+
+  $('reqToggle').addEventListener('click', function () {
+    var open = $('req').hidden;
+    $('req').hidden = !open; this.setAttribute('aria-expanded', open);
+  });
+
+  // ── Натискання на банк ──
+  var missTimer = null;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(missTimer); });
+  document.querySelectorAll('.bank').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var k = a.dataset.k;
+      if (platform === 'desk') { e.preventDefault(); showQR(k); return; }
+      if (platform === 'ios') {
+        // Застосунок відкрився — сторінка сховається. Ні — підказати реквізити.
+        clearTimeout(missTimer);
+        missTimer = setTimeout(function () { if (!document.hidden) appMissing(BANKS[k].name); }, 2000);
+      }
+    });
+  });
+
+  function appMissing(name) {
+    $('alert').textContent = (name ? 'Схоже, застосунок ' + name + ' не встановлено. ' : 'Схоже, застосунок банку не встановлено. ') + 'Скопіюйте реквізити нижче й вставте у свій банк.';
+    $('alert').hidden = false;
+    $('req').hidden = false; $('reqToggle').setAttribute('aria-expanded', 'true');
+    $('alert').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (q.get('app_missing') === '1') {
+    appMissing('');
+    q.delete('app_missing'); history.replaceState(null, '', location.pathname + '?' + q.toString());
+  }
+
+  // ── Комп'ютер: QR для телефона ──
+  var pageUrl = location.origin + location.pathname + '?' + new URLSearchParams({ s: q.get('s'), p: purpose }).toString();
+  function drawQR(text) {
+    if (typeof QRCode === 'undefined') return;
+    $('qr').innerHTML = '';
+    new QRCode($('qr'), { text: text, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  }
+  function showQR(k) {
+    document.querySelectorAll('.bank').forEach(function (x) { x.classList.toggle('active', x.dataset.k === k); });
+    drawQR(pageUrl + '&b=' + k);
+    $('qrTitle').textContent = 'Скануйте телефоном — відкриється ' + BANKS[k].name;
+    $('qrDesc').textContent = 'Наведіть камеру телефона на код і відкрийте посилання.';
+  }
+  if (platform === 'desk') drawQR(pageUrl);
+
+  // ── Телефон: прийшли з QR для конкретного банку ──
+  var pre = q.get('b');
+  if (pre && BANKS[pre] && platform !== 'desk') {
+    var el = document.querySelector('.bank[data-k="' + pre + '"]');
+    if (el) {
+      if (!el.classList.contains('small')) el.classList.add('active');
+      else { $('moreBanks').hidden = false; $('moreToggle').setAttribute('aria-expanded', 'true'); moreLabel(true); el.classList.add('active'); }
+      setTimeout(function () { el.click(); location.href = el.href; }, 300);
+    }
+  }
+
+  // ── Копіювання ──
+  var tt;
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, 1400); }
+  function copy(text, btn) {
+    var done = function () { toast('Скопійовано'); if (btn) { btn.classList.add('ok'); setTimeout(function () { btn.classList.remove('ok'); }, 1400); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+      ok ? done() : toast('Не вдалося скопіювати');
+    }
+  }
+
+  if (window.lucide) lucide.createIcons({ attrs: { width: 20, height: 20, 'stroke-width': 2 } });
+  }
+})();
+</script>
+</body>
+</html>
